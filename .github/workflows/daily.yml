@@ -1,0 +1,89 @@
+name: GitHub AI Radar Digest
+
+on:
+  schedule:
+    # 北京时间（UTC+8）每天早上 09:27 = UTC 01:27（避开整点/半点排队高峰，约 09:30 左右送达）
+    # 程序内部自动根据北京时间日历判断推送维度：
+    # - 每月 1 号：过去一个月 Top 10（不发周报/日报）
+    # - 每周一（非 1 号）：过去一周 Top 10（不发日报，并清空本周去重记录）
+    # - 其余日期：昨天 Top 5 + 前三天 Top 5（忽略本周已推项目，两栏也不重复，共 10 条）
+    - cron: "27 1 * * *"
+
+  # 支持在 GitHub Actions 页面手动触发任意模式进行测试
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "推送模式（auto=按日期自动判断，或手动指定 daily/weekly/monthly）"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - "auto"
+          - "daily"
+          - "weekly"
+          - "monthly"
+      dry_run:
+        description: "是否仅测试抓取与渲染而不发送邮件（true / false）"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+jobs:
+  send-github-ai-radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 允许工作流在发信成功后将 sent_history.json 回写到仓库（实现日报周内去重 & 每周一清空）
+    permissions:
+      contents: write
+
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 安装项目依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 抓取 GitHub 热门 AI 项目并发送邮件
+        env:
+          # 内置 GITHUB_TOKEN 用于提升 GitHub Search API 限流额度
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 邮箱 SMTP 配置（与 ai-daily-news 命名完全一致）
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          SENDER_AUTH_CODE: ${{ secrets.SENDER_AUTH_CODE }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.qq.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          # 可选：OpenAI 兼容大模型配置（留空自动降级）
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY || '' }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || 'https://api.deepseek.com/v1' }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || 'deepseek-chat' }}
+          # 运行模式与 dry-run
+          REPORT_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: python main.py
+
+      - name: 保存或清空本周日报去重记录
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          if [ -f sent_history.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add sent_history.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update weekly sent history [skip ci]"
+              git push
+            else
+              echo "sent_history.json 无变化，跳过提交"
+            fi
+          fi
