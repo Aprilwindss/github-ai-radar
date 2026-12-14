@@ -1,16 +1,5 @@
 {
-  "week": "2026-W50",
-  "updated_at": "2026-12-13 16:21:03",
-  "sent_repos": [
-    "51bodila/all-uncensored-ai",
-    "baarai/artex",
-    "copilotkit/openbot",
-    "dietrichgebert/ponytail",
-    "hejingzhouai/geminidock",
-    "koala73/worldmonitor",
-    "langbot-app/langbot",
-    "mksglu/context-mode",
-    "weave-os/router",
-    "zhenbai123/gpt-code-video-skills"
-  ]
+  "week": "2026-W51",
+  "updated_at": "2026-12-14 23:59:15",
+  "sent_repos": []
 }
