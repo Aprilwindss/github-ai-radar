@@ -1,5 +1,16 @@
 {
   "week": "2026-W51",
-  "updated_at": "2026-12-14 23:59:15",
-  "sent_repos": []
+  "updated_at": "2026-12-16 04:37:59",
+  "sent_repos": [
+    "current/matter",
+    "eschatialabs/localdive",
+    "heygen-com/hyperframes",
+    "icodehq/icode-dive",
+    "mksglu/context-mode",
+    "obra/superpowers",
+    "openai/plugins",
+    "saadkamal/opensky",
+    "sahenjp/rustxng",
+    "walidboulanouar/freefall"
+  ]
 }
