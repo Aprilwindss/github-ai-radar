@@ -1,16 +1,26 @@
 {
   "week": "2026-W51",
-  "updated_at": "2026-12-16 04:37:59",
+  "updated_at": "2026-12-16 23:27:41",
   "sent_repos": [
+    "0xsero/obliterate-model",
+    "crispens/fanqiecli",
     "current/matter",
     "eschatialabs/localdive",
     "heygen-com/hyperframes",
+    "huizhi-ai/ai-iam",
     "icodehq/icode-dive",
+    "lymvista/deskdive",
     "mksglu/context-mode",
     "obra/superpowers",
     "openai/plugins",
     "saadkamal/opensky",
     "sahenjp/rustxng",
-    "walidboulanouar/freefall"
+    "shanraisshan/claude-code-best-practice",
+    "thita-ai/take-home-assignments",
+    "valen-team/open-skydive",
+    "walidboulanouar/freefall",
+    "zaneris/passenger",
+    "zicojiao/opendive",
+    "zseven-w/craft-flow"
   ]
 }
