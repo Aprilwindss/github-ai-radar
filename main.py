@@ -24,6 +24,7 @@ import math
 import os
 import re
 import smtplib
+import ssl
 import sys
 import time
 from dataclasses import dataclass, field
@@ -1170,6 +1171,15 @@ def render_email_html(
 # ==============================================================================
 
 
+def _build_smtp_ssl_context() -> ssl.SSLContext:
+    """创建兼容 OpenSSL 3.x 与国内邮件服务器（如 QQ 邮箱）的 SSLContext"""
+    ctx = ssl.create_default_context()
+    # Python 3.11 + OpenSSL 3.x 连接 smtp.qq.com 时常见 UNEXPECTED_EOF_WHILE_READING
+    if hasattr(ssl, "OP_IGNORE_UNEXPECTED_EOF"):
+        ctx.options |= ssl.OP_IGNORE_UNEXPECTED_EOF
+    return ctx
+
+
 def send_email(
     subject: str,
     html_content: str,
@@ -1190,17 +1200,73 @@ def send_email(
     msg["Subject"] = Header(subject, "utf-8")
     msg.attach(MIMEText(html_content, "html", "utf-8"))
 
-    logger.info("正在通过 %s:%d 发送邮件给 %s ...", smtp_host, smtp_port, ", ".join(receiver_emails))
-    if smtp_port == 465:
-        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=30) as server:
-            server.login(sender_email, sender_auth_code)
-            server.sendmail(sender_email, receiver_emails, msg.as_string())
+    # 构建发信尝试列表：默认配置先试 2 次；若为 smtp.qq.com:465，自动降级尝试 587 (STARTTLS)
+    attempts: List[Tuple[int, bool]] = [
+        (smtp_port, smtp_port == 465),
+        (smtp_port, smtp_port == 465),
+    ]
+    if smtp_host.lower() == "smtp.qq.com" and smtp_port == 465:
+        attempts.extend([(587, False), (587, False)])
     else:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as server:
-            server.starttls()
+        attempts.append((smtp_port, smtp_port == 465))
+
+    ssl_ctx = _build_smtp_ssl_context()
+    last_error: Optional[Exception] = None
+
+    for idx, (port, use_ssl) in enumerate(attempts, start=1):
+        mode_name = "SSL" if use_ssl else "STARTTLS"
+        logger.info(
+            "正在通过 %s:%d (%s) 发送邮件给 %s（第 %d/%d 次尝试）...",
+            smtp_host,
+            port,
+            mode_name,
+            ", ".join(receiver_emails),
+            idx,
+            len(attempts),
+        )
+        server: Optional[smtplib.SMTP] = None
+        try:
+            if use_ssl:
+                server = smtplib.SMTP_SSL(smtp_host, port, timeout=30, context=ssl_ctx)
+            else:
+                server = smtplib.SMTP(smtp_host, port, timeout=30)
+                server.ehlo()
+                server.starttls(context=ssl_ctx)
+                server.ehlo()
+
             server.login(sender_email, sender_auth_code)
             server.sendmail(sender_email, receiver_emails, msg.as_string())
-    logger.info("邮件发送成功！")
+            try:
+                server.quit()
+            except Exception:
+                pass
+            logger.info("邮件发送成功！")
+            return
+        except smtplib.SMTPAuthenticationError:
+            # 账号或授权码错误，直接抛出，不再无意义重试
+            raise
+        except (ssl.SSLError, OSError, smtplib.SMTPException) as exc:
+            last_error = exc
+            logger.warning(
+                "通过 %s:%d (%s) 发信失败（第 %d/%d 次）: %s",
+                smtp_host,
+                port,
+                mode_name,
+                idx,
+                len(attempts),
+                exc,
+            )
+            if server is not None:
+                try:
+                    server.close()
+                except Exception:
+                    pass
+            if idx < len(attempts):
+                wait_sec = 3 * idx
+                logger.info("等待 %d 秒后重试...", wait_sec)
+                time.sleep(wait_sec)
+
+    raise RuntimeError(f"邮件发送失败（已重试 {len(attempts)} 次）: {last_error}") from last_error
 
 
 # ==============================================================================
