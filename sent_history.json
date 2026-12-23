@@ -1,16 +1,26 @@
 {
   "week": "2026-W52",
-  "updated_at": "2026-12-22 15:43:33",
+  "updated_at": "2026-12-23 15:32:57",
   "sent_repos": [
     "1jehuang/jcode",
     "affaan-m/ecc",
+    "alibaba/open-code-review",
+    "binkljinokef/dsh-purge",
     "deepseek-ai/3fs",
+    "earendil-works/pi",
     "fastrepl/anarlog",
+    "hajimi0721owo/hachimic",
     "leonxlnx/cinetic",
     "mengto/skills",
+    "nextlevelbuilder/ui-ux-pro-max-skill",
     "nvidia/garak",
+    "qybaihe/skyphone",
     "sickn33/agentic-awesome-skills",
     "sudhendra/pretrain-index",
-    "the-shop/mitnc"
+    "the-shop/mitnc",
+    "thom-heinrich/piratecontextprotocol",
+    "yaojingang/aichat",
+    "zambrini/squirrel-view-opus-5-6",
+    "zhu-j-faceonlive/chotu-tts"
   ]
 }
