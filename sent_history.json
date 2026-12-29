@@ -1,5 +1,16 @@
 {
   "week": "2026-W53",
-  "updated_at": "2026-12-28 16:31:16",
-  "sent_repos": []
+  "updated_at": "2026-12-29 16:37:36",
+  "sent_repos": [
+    "every-app/openhawk",
+    "farrashaykar/not-just-x",
+    "layoutxml/umber-finch-check",
+    "nvidia/warp",
+    "opendatalab/mineru",
+    "panniantong/agent-reach",
+    "sergebulaev/linkedin-skills",
+    "thisnick/agent-wechat",
+    "thysrael/horizon",
+    "yushui2022/moltskin-browser"
+  ]
 }
