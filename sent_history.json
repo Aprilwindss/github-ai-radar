@@ -1,18 +1,26 @@
 {
   "week": "2026-W53",
-  "updated_at": "2026-12-30 16:12:10",
+  "updated_at": "2026-12-31 16:14:21",
   "sent_repos": [
     "abedelez/assemblium",
     "andrew-babo/gflow4ai",
+    "anomalyco/bleed",
+    "coreyhaines31/marketingskills",
+    "cursor/plugins",
+    "deadinternetstudios/wet-pixels",
     "elsyegvirre/tokenpulse",
     "every-app/openhawk",
     "farrashaykar/not-just-x",
     "frankchu91/elemental-agent-skills",
+    "ghostayame/data-broker-opt-out-skill",
     "hhakobian/claudus",
     "infiniflow/ragflow",
     "keven-crick/hardwire",
     "layoutxml/umber-finch-check",
+    "luismdev/game-mechanics-skill",
     "nvidia/warp",
+    "obra/superpowers",
+    "openbmb/voxcpm",
     "opendatalab/mineru",
     "panniantong/agent-reach",
     "pbakaus/impeccable",
@@ -21,6 +29,8 @@
     "shinyobjectz/raea",
     "thisnick/agent-wechat",
     "thysrael/horizon",
-    "yushui2022/moltskin-browser"
+    "toyxyz/anime-character-ai-guide",
+    "yushui2022/moltskin-browser",
+    "zhengxinlan1995-code/atelier-canvas"
   ]
 }
